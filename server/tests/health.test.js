@@ -1,5 +1,6 @@
+import mongoose from 'mongoose';
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import app from '../src/app.js';
 
 describe('GET /api/health', () => {
@@ -8,6 +9,18 @@ describe('GET /api/health', () => {
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ status: 'ok', service: 'localfind-api', database: 'connected' });
     expect(new Date(res.body.timestamp).toString()).not.toBe('Invalid Date');
+  });
+
+  it('reports degraded with 503 when the database is disconnected', async () => {
+    // Pretend the database connection state is 0 (disconnected).
+    const spy = vi.spyOn(mongoose.connection, 'readyState', 'get').mockReturnValue(0);
+    try {
+      const res = await request(app).get('/api/health');
+      expect(res.status).toBe(503);
+      expect(res.body).toMatchObject({ status: 'degraded', database: 'disconnected' });
+    } finally {
+      spy.mockRestore(); // always undo the pretend, even if the test fails
+    }
   });
 });
 
