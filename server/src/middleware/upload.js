@@ -12,10 +12,9 @@ const fileFilter = (request, file, callback) => {
   if (allowedTypes.includes(file.mimetype)) {
     callback(null, true);
   } else {
-    callback(
-      new Error('Only JPG, PNG, and WebP images are allowed.'),
-      false,
-    );
+    const error = new Error('Only JPG, PNG, and WebP images are allowed.');
+    error.statusCode = 400;
+    callback(error, false);
   }
 };
 
