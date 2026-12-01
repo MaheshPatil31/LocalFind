@@ -98,6 +98,10 @@ describe('POST /api/auth/login', () => {
     expect((await request(app).post('/api/auth/login').send({ email: valid.email })).status).toBe(400);
     expect((await request(app).post('/api/auth/login').send({ password: 'x' })).status).toBe(400);
   });
+  it('returns 400 (not 500) when email is not a string', async () => {
+    const res = await request(app).post('/api/auth/login').send({ email: 123, password: 'Password123' });
+    expect(res.status).toBe(400);
+  });
 });
 
 describe('GET /api/auth/me and the authenticate middleware', () => {
